@@ -58,10 +58,9 @@ export const partner = {
  * mobileOnly links appear in the phone menu and footer, but not in the desktop navbar (to keep it uncluttered).
  * Labels come from `nav.links` in the dictionaries.
  */
-export const navSections: { id: string; key: 'services' | 'about' | 'team' | 'booking' | 'contact'; mobileOnly?: boolean }[] = [
+export const navSections: { id: string; key: 'services' | 'about' | 'team' | 'contact'; mobileOnly?: boolean }[] = [
   { id: 'services', key: 'services' },
   { id: 'about', key: 'about' },
   { id: 'team', key: 'team' },
-  { id: 'marcar', key: 'booking', mobileOnly: true },
   { id: 'contact', key: 'contact' },
 ];

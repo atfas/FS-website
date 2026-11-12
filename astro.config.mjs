@@ -24,13 +24,11 @@ export default defineConfig({
     }),
   ],
 
-  // Settings read from .env (see .env.example). Both are public by design: they end up in the page.
+  // Settings read from .env (see .env.example). Public by design: it ends up in the page.
   env: {
     schema: {
       // Web3Forms access key: where contact form messages are delivered (https://web3forms.com)
       PUBLIC_WEB3FORMS_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
-      // Cal.com booking link, e.g. "fernandes-saraiva/consulta" (https://cal.com)
-      PUBLIC_CAL_LINK: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
 });

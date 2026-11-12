@@ -20,7 +20,6 @@ export const pt = {
       services: 'Áreas',
       about: 'Quem Somos',
       team: 'Advogados',
-      booking: 'Marcar consulta',
       contact: 'Contactos',
     },
     menu: 'Menu',
@@ -36,7 +35,7 @@ export const pt = {
     eyebrow: 'Sociedade de Advogados R.L.',
     lead: 'Advogados em Vila Nova de Gaia desde 2008. Um diálogo franco e sério com cada cliente.',
     call: 'Ligar',
-    book: 'Marcar consulta',
+    message: 'Enviar mensagem',
   },
 
   services: {
@@ -90,17 +89,6 @@ export const pt = {
     ],
   },
 
-  booking: {
-    title: 'Marcar consulta',
-    subtitle: 'Escolha o dia e a hora que lhe dão mais jeito.',
-    loading: 'A carregar o calendário…',
-    openCalendar: 'Abrir o calendário de marcações',
-    emptyBefore: 'Para marcar uma consulta, ligue para',
-    emptyOr: 'ou',
-    emptyLink: 'envie-nos uma mensagem',
-    helpBefore: 'Prefere marcar por telefone? Ligue para',
-    helpAfter: ', de segunda a sexta, das 10h00 às 19h00.',
-  },
 
   contact: {
     title: 'Contactos',
@@ -178,13 +166,13 @@ export const pt = {
       {
         title: 'Que dados recolhemos',
         paragraphs: [
-          'Apenas os dados que nos envia através do formulário de contacto ou da marcação de consulta: nome, email, telefone (se o indicar), o assunto e o conteúdo da sua mensagem, e o dia e a hora da consulta escolhidos.',
+          'Apenas os dados que nos envia através do formulário de contacto: nome, email, telefone (se o indicar), o assunto e o conteúdo da sua mensagem.',
         ],
       },
       {
         title: 'Para que os usamos',
         paragraphs: [
-          'Para responder à sua mensagem, marcar e gerir a consulta que pediu e entrar em contacto consigo a esse respeito. Não usamos os seus dados para publicidade nem os vendemos a terceiros.',
+          'Para responder à sua mensagem e entrar em contacto consigo a esse respeito. Não usamos os seus dados para publicidade nem os vendemos a terceiros.',
         ],
       },
       {
@@ -196,7 +184,7 @@ export const pt = {
       {
         title: 'Serviços que nos ajudam',
         paragraphs: [
-          '<strong>Web3Forms</strong> entrega as mensagens do formulário no nosso email; <strong>Cal.com</strong> gere as marcações de consultas; <strong>Google Maps</strong> mostra o mapa com a localização do escritório. Estes serviços tratam os dados apenas para prestar o respetivo serviço.',
+          '<strong>Web3Forms</strong> entrega as mensagens do formulário no nosso email; <strong>Google Maps</strong> mostra o mapa com a localização do escritório. Estes serviços tratam os dados apenas para prestar o respetivo serviço.',
         ],
       },
       {

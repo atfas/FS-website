@@ -21,7 +21,6 @@ export const en: Dictionary = {
       services: 'Services',
       about: 'About',
       team: 'Lawyers',
-      booking: 'Book a consultation',
       contact: 'Contact',
     },
     menu: 'Menu',
@@ -36,7 +35,7 @@ export const en: Dictionary = {
     eyebrow: 'Law Firm · Sociedade de Advogados R.L.',
     lead: 'Lawyers in Vila Nova de Gaia, Porto, since 2008. An honest, serious dialogue with every client.',
     call: 'Call',
-    book: 'Book a consultation',
+    message: 'Send a message',
   },
 
   services: {
@@ -90,17 +89,6 @@ export const en: Dictionary = {
     ],
   },
 
-  booking: {
-    title: 'Book a Consultation',
-    subtitle: 'Choose the day and time that suit you best.',
-    loading: 'Loading the calendar…',
-    openCalendar: 'Open the booking calendar',
-    emptyBefore: 'To book a consultation, call',
-    emptyOr: 'or',
-    emptyLink: 'send us a message',
-    helpBefore: 'Prefer to book by phone? Call',
-    helpAfter: ', Monday to Friday, 10:00 to 19:00 (Portugal time).',
-  },
 
   contact: {
     title: 'Contact',
@@ -176,13 +164,13 @@ export const en: Dictionary = {
       {
         title: 'What data we collect',
         paragraphs: [
-          'Only the data you send us through the contact form or when booking a consultation: your name, email, phone number (if you give it), the subject and content of your message, and the day and time of the consultation you choose.',
+          'Only the data you send us through the contact form: your name, email, phone number (if you give it), and the subject and content of your message.',
         ],
       },
       {
         title: 'What we use it for',
         paragraphs: [
-          'To reply to your message, to book and manage the consultation you requested, and to contact you about it. We do not use your data for advertising and we do not sell it to third parties.',
+          'To reply to your message and to contact you about it. We do not use your data for advertising and we do not sell it to third parties.',
         ],
       },
       {
@@ -194,7 +182,7 @@ export const en: Dictionary = {
       {
         title: 'Services that help us',
         paragraphs: [
-          '<strong>Web3Forms</strong> delivers the form messages to our email; <strong>Cal.com</strong> manages consultation bookings; <strong>Google Maps</strong> shows the map with the office location. These services only process the data to provide their service.',
+          '<strong>Web3Forms</strong> delivers the form messages to our email; <strong>Google Maps</strong> shows the map with the office location. These services only process the data to provide their service.',
         ],
       },
       {
