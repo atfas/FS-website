@@ -1,9 +1,10 @@
 ---
-import { contact, serviceIcons } from '../data/content';
+import { contact } from '../data/content';
+import { areas, areaPath } from '../data/areas';
 import { getLang, useTranslations } from '../i18n';
 
-const t = useTranslations(getLang(Astro.url));
-const services = t.services.items.map((title, i) => ({ title, icon: serviceIcons[i] }));
+const lang = getLang(Astro.url);
+const t = useTranslations(lang);
 ---
 
 <section id="services" class="section">
@@ -14,10 +15,13 @@ const services = t.services.items.map((title, i) => ({ title, icon: serviceIcons
     </div>
 
     <ul class="services-grid">
-      {services.map((service, i) => (
-        <li class="service card" data-reveal style={`--reveal-delay: ${(i % 3) * 100}ms`}>
-          <span class="icon-circle"><i class={`fas ${service.icon}`} aria-hidden="true"></i></span>
-          <h3 class="service-title">{service.title}</h3>
+      {areas.map((area, i) => (
+        <li data-reveal style={`--reveal-delay: ${(i % 3) * 100}ms`}>
+          <a href={areaPath(lang, area)} class="service card">
+            <span class="icon-circle"><i class={`fas ${area.icon}`} aria-hidden="true"></i></span>
+            <h3 class="service-title">{area[lang].title}</h3>
+            <i class="fas fa-chevron-right service-arrow" aria-hidden="true"></i>
+          </a>
         </li>
       ))}
     </ul>
@@ -36,11 +40,33 @@ const services = t.services.items.map((title, i) => ({ title, icon: serviceIcons
     list-style: none;
   }
 
+  .services-grid > li {
+    display: flex;
+  }
+
   .service {
     display: flex;
+    flex: 1;
     align-items: center;
     gap: 1.25rem;
     padding: 1.5rem;
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .service:hover {
+    border-color: var(--accent);
+  }
+
+  .service-arrow {
+    margin-left: auto;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  .service:hover .service-arrow {
+    color: var(--accent);
   }
 
   .service-title {

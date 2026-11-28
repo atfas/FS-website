@@ -41,17 +41,6 @@ export const pt = {
   services: {
     title: 'Áreas de Atividade',
     subtitle: 'Em que podemos ajudar?',
-    items: [
-      'Criminal e Contraordenacional',
-      'Insolvências',
-      'Societário e Comercial',
-      'Laboral',
-      'Família e Menores',
-      'Nacionalidade e Imigração',
-      'Contratos e Imobiliário',
-      'Sucessões e Partilhas',
-      'Civil e Execuções',
-    ],
     ctaBefore: 'Não encontra o seu caso?',
     ctaLink: 'Ligue-nos',
     ctaAfter: 'e explicamos-lhe como podemos ajudar.',
@@ -60,7 +49,7 @@ export const pt = {
   about: {
     title: 'Quem Somos',
     subtitle: 'Uma sociedade de advogados próxima de quem precisa de ajuda.',
-    photoAlt: 'Palácio da Justiça do Porto',
+    photoAlt: 'Sala de reuniões do escritório Fernandes & Saraiva, em Vila Nova de Gaia',
     facts: [
       { value: '2008', label: 'Ano de fundação' },
       { value: '25 anos', label: 'De advocacia dos sócios' },
@@ -136,6 +125,30 @@ export const pt = {
       `O formulário ainda não está configurado. Envie um email para ${email} ou ligue ${phone}.`,
     fallbackBefore: 'Envie-nos um email para',
     fallbackOr: 'ou ligue para',
+  },
+
+  areaPage: {
+    metaTitle: (title: string) => `${title} | Advogados em Vila Nova de Gaia | Fernandes & Saraiva`,
+    breadcrumbLabel: 'Caminho da página',
+    home: 'Início',
+    areas: 'Áreas',
+    helpsTitle: 'Em que podemos ajudar',
+    ctaTitle: 'Fale connosco sobre o seu caso',
+    ctaText: 'Ligue-nos ou envie uma mensagem. Explicamos-lhe como podemos ajudar.',
+    call: 'Ligar',
+    message: 'Enviar mensagem',
+    otherTitle: 'Outras áreas',
+  },
+
+
+  // "Open now" line under the opening hours (Monday to Friday, 10:00 to 19:00, Portugal time)
+  openStatus: {
+    open: 'Aberto agora',
+    closes: 'fecha às 19h00',
+    closed: 'Fechado',
+    opensToday: 'abre hoje às 10h00',
+    opensTomorrow: 'abre amanhã às 10h00',
+    opensMonday: 'abre segunda-feira às 10h00',
   },
 
   partner: {

@@ -2,18 +2,18 @@
 import { Image } from 'astro:assets';
 import logoIcon from '../assets/images/logo-icon.png';
 import { contact, firm, navSections } from '../data/content';
-import { getLang, useTranslations, routes, sectionHref, otherLang, type RouteName } from '../i18n';
+import { getLang, useTranslations, routePaths, sectionHref, otherLang, type PageRoute } from '../i18n';
 
 interface Props {
   /** The current page, so the language button links to the same page in the other language */
-  route: RouteName;
+  route: PageRoute;
 }
 
 const { route } = Astro.props;
 const lang = getLang(Astro.url);
 const t = useTranslations(lang);
 const switchLang = otherLang(lang);
-const switchHref = routes[route][switchLang];
+const switchHref = routePaths(route)[switchLang];
 const switchHtmlLang = useTranslations(switchLang).meta.htmlLang;
 ---
 
@@ -292,35 +292,45 @@ const switchHtmlLang = useTranslations(switchLang).meta.htmlLang;
 </style>
 
 <script>
-  const menu = document.querySelector<HTMLElement>('#nav-menu')!;
-  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
-  const icon = toggle.querySelector('i')!;
-  const label = toggle.querySelector('.menu-toggle-label')!;
+  // The page transitions redraw the navbar on every page, so the elements are looked up each time.
+  const getMenu = () => document.querySelector<HTMLElement>('#nav-menu');
+  const getToggle = () => document.querySelector<HTMLButtonElement>('.menu-toggle');
 
   function setOpen(open: boolean) {
+    const menu = getMenu();
+    const toggle = getToggle();
+    if (!menu || !toggle) return;
+    const icon = toggle.querySelector('i');
+    const label = toggle.querySelector('.menu-toggle-label');
+
     menu.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    icon.classList.toggle('fa-bars', !open);
-    icon.classList.toggle('fa-xmark', open);
-    label.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
+    icon?.classList.toggle('fa-bars', !open);
+    icon?.classList.toggle('fa-xmark', open);
+    if (label) label.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
   }
 
-  toggle.addEventListener('click', () => setOpen(!menu.classList.contains('open')));
+  const isOpen = () => getMenu()?.classList.contains('open') ?? false;
 
-  // Close the menu after choosing a link, when clicking outside it, or on Escape
-  menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+  // astro:page-load runs on the first load and after every page transition
+  document.addEventListener('astro:page-load', () => {
+    getToggle()?.addEventListener('click', () => setOpen(!isOpen()));
+    // Close the menu after choosing a link
+    getMenu()
+      ?.querySelectorAll('a')
+      .forEach((link) => link.addEventListener('click', () => setOpen(false)));
+  });
 
+  // Close the menu when clicking outside it, or on Escape
   document.addEventListener('click', (event) => {
     const target = event.target as Node;
-    if (menu.classList.contains('open') && !menu.contains(target) && !toggle.contains(target)) {
-      setOpen(false);
-    }
+    if (isOpen() && !getMenu()?.contains(target) && !getToggle()?.contains(target)) setOpen(false);
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && menu.classList.contains('open')) {
+    if (event.key === 'Escape' && isOpen()) {
       setOpen(false);
-      toggle.focus();
+      getToggle()?.focus();
     }
   });
 </script>

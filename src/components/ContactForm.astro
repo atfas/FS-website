@@ -1,6 +1,7 @@
 ---
 import { PUBLIC_WEB3FORMS_KEY } from 'astro:env/client';
 import { contact, firm } from '../data/content';
+import { areas } from '../data/areas';
 import { getLang, useTranslations, routes } from '../i18n';
 
 const lang = getLang(Astro.url);
@@ -67,7 +68,7 @@ const showForm = isConfigured || import.meta.env.DEV;
             <label for="cf-area">{f.area} <span class="optional">{f.optional}</span></label>
             <select id="cf-area" name="area">
               <option value="">{f.chooseArea}</option>
-              {t.services.items.map((title) => <option value={title}>{title}</option>)}
+              {areas.map((area) => <option value={area[lang].title} data-area-id={area.id}>{area[lang].title}</option>)}
               <option value={f.otherArea}>{f.otherArea}</option>
             </select>
           </div>
@@ -279,79 +280,87 @@ const showForm = isConfigured || import.meta.env.DEV;
 
 <script>
   // Messages come from data-msg-* attributes on the form, so they are in the page's language
-  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  // astro:page-load runs on the first load and after every page transition
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('#contact-form');
 
-  if (form) {
-    const status = form.querySelector<HTMLElement>('.form-status')!;
-    const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')];
+    if (form) {
+      // Coming from a practice area page (…/?area=<id>#mensagem): pre-select that area as the subject
+      const areaId = new URLSearchParams(location.search).get('area');
+      const areaOption = areaId ? form.querySelector<HTMLOptionElement>(`option[data-area-id="${CSS.escape(areaId)}"]`) : null;
+      if (areaOption) areaOption.selected = true;
 
-    function showError(field: HTMLInputElement | HTMLTextAreaElement, show: boolean) {
-      const error = document.getElementById(field.getAttribute('aria-describedby') ?? '');
-      field.setAttribute('aria-invalid', String(show));
-      if (error) {
-        error.textContent = show ? error.dataset.message ?? '' : '';
-        error.classList.toggle('visible', show);
-      }
-    }
+      const status = form.querySelector<HTMLElement>('.form-status')!;
+      const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')];
 
-    function isValid(field: HTMLInputElement | HTMLTextAreaElement) {
-      if (field instanceof HTMLInputElement && field.type === 'checkbox') return field.checked;
-      return field.value.trim() !== '' && field.checkValidity();
-    }
-
-    // Clear a field's error as soon as the person fixes it
-    fields.forEach((field) => {
-      const event = field instanceof HTMLInputElement && field.type === 'checkbox' ? 'change' : 'input';
-      field.addEventListener(event, () => {
-        if (field.getAttribute('aria-invalid') === 'true' && isValid(field)) showError(field, false);
-      });
-    });
-
-    function setStatus(type: 'success' | 'error' | '', message: string) {
-      status.className = `form-status ${type}`;
-      status.textContent = message;
-    }
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      setStatus('', '');
-
-      const invalid = fields.filter((field) => !isValid(field));
-      fields.forEach((field) => showError(field, invalid.includes(field)));
-      if (invalid.length > 0) {
-        invalid[0].focus();
-        return;
-      }
-
-      if (form.dataset.configured !== 'true') {
-        setStatus('error', form.dataset.msgNotConfigured ?? '');
-        return;
-      }
-
-      submitButton.disabled = true;
-      submitButton.textContent = form.dataset.msgSending ?? '';
-
-      try {
-        const response = await fetch(form.action, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(Object.fromEntries(new FormData(form))),
-        });
-        const result = await response.json();
-
-        if (response.ok && result.success) {
-          form.reset();
-          setStatus('success', form.dataset.msgSuccess ?? '');
-        } else {
-          throw new Error(result.message ?? 'Erro ao enviar');
+      function showError(field: HTMLInputElement | HTMLTextAreaElement, show: boolean) {
+        const error = document.getElementById(field.getAttribute('aria-describedby') ?? '');
+        field.setAttribute('aria-invalid', String(show));
+        if (error) {
+          error.textContent = show ? error.dataset.message ?? '' : '';
+          error.classList.toggle('visible', show);
         }
-      } catch {
-        setStatus('error', form.dataset.msgFailed ?? '');
-      } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = form.dataset.msgSubmit ?? '';
       }
-    });
-  }
+
+      function isValid(field: HTMLInputElement | HTMLTextAreaElement) {
+        if (field instanceof HTMLInputElement && field.type === 'checkbox') return field.checked;
+        return field.value.trim() !== '' && field.checkValidity();
+      }
+
+      // Clear a field's error as soon as the person fixes it
+      fields.forEach((field) => {
+        const event = field instanceof HTMLInputElement && field.type === 'checkbox' ? 'change' : 'input';
+        field.addEventListener(event, () => {
+          if (field.getAttribute('aria-invalid') === 'true' && isValid(field)) showError(field, false);
+        });
+      });
+
+      function setStatus(type: 'success' | 'error' | '', message: string) {
+        status.className = `form-status ${type}`;
+        status.textContent = message;
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        setStatus('', '');
+
+        const invalid = fields.filter((field) => !isValid(field));
+        fields.forEach((field) => showError(field, invalid.includes(field)));
+        if (invalid.length > 0) {
+          invalid[0].focus();
+          return;
+        }
+
+        if (form.dataset.configured !== 'true') {
+          setStatus('error', form.dataset.msgNotConfigured ?? '');
+          return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = form.dataset.msgSending ?? '';
+
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          });
+          const result = await response.json();
+
+          if (response.ok && result.success) {
+            form.reset();
+            setStatus('success', form.dataset.msgSuccess ?? '');
+          } else {
+            throw new Error(result.message ?? 'Erro ao enviar');
+          }
+        } catch {
+          setStatus('error', form.dataset.msgFailed ?? '');
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = form.dataset.msgSubmit ?? '';
+        }
+      });
+    }
+  });
 </script>

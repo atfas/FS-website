@@ -21,6 +21,9 @@ Features:
 - **Responsive layout** with a mobile menu labelled "Menu" / "Fechar" that closes on link tap, outside click or Escape.
 - **Accessible**: skip link, visible keyboard focus, and respects the "reduce motion" setting.
 - **Portuguese and English**: Portuguese at `/`, English at `/en/`, with a language button in the navbar. Each version has its own title, description and `hreflang` tags, so Google shows the right one to each searcher.
+- **A page per practice area**, in both languages (`/areas/<slug>/` and `/en/services/<slug>/`), each with its own title, description and structured data.
+- **"Aberto agora" indicator** next to the opening hours, based on Portugal time.
+- **Smooth page transitions** (Astro's `ClientRouter`), turned off for visitors who ask for reduced motion.
 - **Local SEO**: `LegalService` structured data (address, phone, hours, practice areas), a sitemap and `robots.txt`.
 - **Optimised images**: Astro converts and resizes photos to WebP at build time.
 - Styling built on **CSS custom properties** (gold and navy palette), with the Apple system font (Inter from Google Fonts on other devices) and icons from **Font Awesome**.
@@ -50,6 +53,7 @@ Features:
     │   ├── en.ts           # All English text (same keys as pt.ts; TypeScript checks it)
     │   └── index.ts        # Language helpers and the list of pages in each language
     ├── data/
+    │   ├── areas.ts        # Practice areas: text for each area's page, in both languages
     │   └── content.ts      # Data that's the same in every language: phone, email, address, photos
     ├── assets/images/      # Photos (optimised by Astro at build time)
     └── styles/

@@ -1,0 +1,13 @@
+---
+// English practice area pages: /en/services/<slug>/. One page is built for each area in src/data/areas.ts.
+import AreaPage from '../../../components/AreaPage.astro';
+import { areas } from '../../../data/areas';
+
+export function getStaticPaths() {
+  return areas.map((area) => ({ params: { slug: area.en.slug }, props: { area } }));
+}
+
+const { area } = Astro.props;
+---
+
+<AreaPage area={area} />

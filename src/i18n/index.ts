@@ -26,6 +26,13 @@ export const routes = {
 
 export type RouteName = keyof typeof routes;
 
+/** A page: either a name from `routes`, or its address in each language (used by the practice area pages). */
+export type PageRoute = RouteName | Record<Lang, string>;
+
+export function routePaths(route: PageRoute): Record<Lang, string> {
+  return typeof route === 'string' ? routes[route] : route;
+}
+
 /** Link to a section of the home page in the given language, e.g. "/en/#contact". */
 export function sectionHref(lang: Lang, id: string): string {
   return `${routes.home[lang]}#${id}`;

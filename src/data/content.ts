@@ -29,19 +29,6 @@ export const contact = {
     `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3005.1712455626903!2d-8.609295222699446!3d41.13078751187047!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd2464da94b4ea1b%3A0x81376592b56c2515!2sFernandes%20%26%20Saraiva%20Advogados!5e0!3m2!1s${lang}!2spt!4v1709228577334!5m2!1s${lang}!2spt`,
 };
 
-/** Icons for the practice areas, in the same order as `services.items` in the dictionaries */
-export const serviceIcons = [
-  'fa-gavel',
-  'fa-chart-line',
-  'fa-handshake',
-  'fa-briefcase',
-  'fa-heart',
-  'fa-globe',
-  'fa-house',
-  'fa-scroll',
-  'fa-file-contract',
-];
-
 /** Lawyers, in the same order as `team.members` in the dictionaries */
 export const teamMembers: { name: string; photo: ImageMetadata }[] = [
   { name: 'Ana Fernandes', photo: fotoAna },

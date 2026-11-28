@@ -1,12 +1,13 @@
 ---
 import '../styles/global.css';
-import { getLang, useTranslations, routes, languages, defaultLang, type RouteName } from '../i18n';
+import { ClientRouter } from 'astro:transitions';
+import { getLang, useTranslations, routePaths, languages, defaultLang, type PageRoute } from '../i18n';
 
 interface Props {
   title: string;
   description: string;
   /** Which page this is, so the other-language version can be linked (see routes in src/i18n) */
-  route: RouteName;
+  route: PageRoute;
   /** Optional structured data (JSON-LD) for search engines */
   schema?: Record<string, unknown>;
 }
@@ -15,14 +16,15 @@ const { title, description, route, schema } = Astro.props;
 const lang = getLang(Astro.url);
 const t = useTranslations(lang);
 
-const canonicalUrl = new URL(routes[route][lang], Astro.site);
+const paths = routePaths(route);
+const canonicalUrl = new URL(paths[lang], Astro.site);
 const shareImageUrl = new URL('/og-image.png', Astro.site);
 // Tells Google which URL is which language, so it shows the right version to each searcher
 const alternates = languages.map((l) => ({
   hreflang: useTranslations(l).meta.htmlLang,
-  href: new URL(routes[route][l], Astro.site).href,
+  href: new URL(paths[l], Astro.site).href,
 }));
-const xDefault = new URL(routes[route][defaultLang], Astro.site).href;
+const xDefault = new URL(paths[defaultLang], Astro.site).href;
 const otherOgLocales = languages.filter((l) => l !== lang).map((l) => useTranslations(l).meta.ogLocale);
 ---
 
@@ -36,9 +38,19 @@ const otherOgLocales = languages.filter((l) => l !== lang).map((l) => useTransla
     <meta name="theme-color" content="#ffffff" />
     <title>{title}</title>
 
+    <!-- Smooth fade between pages instead of a full reload (turned off for visitors who ask for reduced motion) -->
+    <ClientRouter />
+
     <!-- Runs before the page paints, so revealed elements don't flash in and then disappear -->
     <script is:inline>
-      if ('IntersectionObserver' in window) document.documentElement.classList.add('reveal-ready');
+      (function () {
+        var markReady = function () {
+          if ('IntersectionObserver' in window) document.documentElement.classList.add('reveal-ready');
+        };
+        markReady();
+        // A page transition replaces the <html> attributes, so mark it again
+        document.addEventListener('astro:after-swap', markReady);
+      })();
     </script>
     <link rel="canonical" href={canonicalUrl} />
     {alternates.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}
@@ -79,7 +91,8 @@ const otherOgLocales = languages.filter((l) => l !== lang).map((l) => useTransla
     <slot />
 
     <script>
-      // Reveal [data-reveal] elements once as they scroll into view
+      // Reveal [data-reveal] elements once as they scroll into view.
+      // astro:page-load runs on the first load and after every page transition.
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -92,7 +105,9 @@ const otherOgLocales = languages.filter((l) => l !== lang).map((l) => useTransla
         { threshold: 0.15, rootMargin: '0px 0px -40px 0px' },
       );
 
-      document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
+      document.addEventListener('astro:page-load', () => {
+        document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
+      });
     </script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import courthouse from '../assets/images/areas_trabalho.png';
+import officePhoto from '../assets/images/sala-de-reunioes.jpg';
 import { getLang, useTranslations } from '../i18n';
 
 const t = useTranslations(getLang(Astro.url));
@@ -14,7 +14,7 @@ const t = useTranslations(getLang(Astro.url));
     </div>
 
     <div data-reveal>
-      <Image src={courthouse} alt={t.about.photoAlt} width={1080} class="about-photo" />
+      <Image src={officePhoto} alt={t.about.photoAlt} width={1600} class="about-photo" />
     </div>
 
     <ul class="facts">

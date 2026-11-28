@@ -47,6 +47,20 @@ const t = useTranslations(getLang(Astro.url));
               <span class="detail-value">
                 {t.contact.hoursLines.map((line, i) => (i === 0 ? line : <Fragment><br />{line}</Fragment>))}
               </span>
+              {/* Filled in by the script below: "Aberto agora · fecha às 19h00" */}
+              <span
+                class="open-status"
+                data-open-status
+                data-opens={contact.opens}
+                data-closes={contact.closes}
+                data-open={t.openStatus.open}
+                data-closes-text={t.openStatus.closes}
+                data-closed={t.openStatus.closed}
+                data-opens-today={t.openStatus.opensToday}
+                data-opens-tomorrow={t.openStatus.opensTomorrow}
+                data-opens-monday={t.openStatus.opensMonday}
+                aria-live="off"
+              ></span>
             </span>
           </div>
         </li>
@@ -163,6 +177,37 @@ const t = useTranslations(getLang(Astro.url));
     text-decoration: underline;
   }
 
+  .open-status:empty {
+    display: none;
+  }
+
+  .open-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .open-status::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #8e8e93;
+    flex-shrink: 0;
+  }
+
+  .open-status.is-open {
+    color: #1d6b34;
+  }
+
+  .open-status.is-open::before {
+    background: #2e9e4f;
+  }
+
   .map {
     margin-top: 1.5rem;
     overflow: hidden;
@@ -209,3 +254,44 @@ const t = useTranslations(getLang(Astro.url));
     }
   }
 </style>
+
+<script>
+  // "Open now" indicator. Opening hours are Monday to Friday, in Portugal time,
+  // whatever the visitor's own time zone. Public holidays are not taken into account.
+  const toMinutes = (time: string) => {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
+  };
+
+  function updateOpenStatus() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Lisbon',
+      weekday: 'short',
+      hour: 'numeric',
+      minute: 'numeric',
+      hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+    const now = Number(get('hour')) * 60 + Number(get('minute'));
+    const isWeekday = day >= 1 && day <= 5;
+
+    document.querySelectorAll<HTMLElement>('[data-open-status]').forEach((el) => {
+      const d = el.dataset;
+      const opens = toMinutes(d.opens ?? '10:00');
+      const closes = toMinutes(d.closes ?? '19:00');
+      const isOpen = isWeekday && now >= opens && now < closes;
+
+      let next = d.opensTomorrow; // Monday to Thursday evening, and Sunday
+      if (isWeekday && now < opens) next = d.opensToday;
+      else if (day === 5 || day === 6) next = d.opensMonday; // Friday evening and Saturday
+
+      el.textContent = isOpen ? `${d.open} · ${d.closesText}` : `${d.closed} · ${next}`;
+      el.classList.toggle('is-open', isOpen);
+    });
+  }
+
+  // astro:page-load runs on the first load and after every page transition
+  document.addEventListener('astro:page-load', updateOpenStatus);
+  setInterval(updateOpenStatus, 60_000);
+</script>

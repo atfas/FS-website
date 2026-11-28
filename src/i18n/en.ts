@@ -41,17 +41,6 @@ export const en: Dictionary = {
   services: {
     title: 'Practice Areas',
     subtitle: 'How can we help?',
-    items: [
-      'Criminal and Administrative Offences',
-      'Insolvency',
-      'Corporate and Commercial',
-      'Employment',
-      'Family and Children',
-      'Nationality and Immigration',
-      'Contracts and Real Estate',
-      'Inheritance and Estates',
-      'Civil Litigation and Debt Recovery',
-    ],
     ctaBefore: "Can't find your case?",
     ctaLink: 'Call us',
     ctaAfter: "and we'll explain how we can help.",
@@ -60,7 +49,7 @@ export const en: Dictionary = {
   about: {
     title: 'About Us',
     subtitle: 'A law firm close to the people who need help.',
-    photoAlt: 'Porto Courthouse (Palácio da Justiça do Porto)',
+    photoAlt: 'Meeting room at the Fernandes & Saraiva office in Vila Nova de Gaia',
     facts: [
       { value: '2008', label: 'Year founded' },
       { value: '25 years', label: "Partners' experience in law" },
@@ -135,6 +124,29 @@ export const en: Dictionary = {
     notConfigured: (email: string, phone: string) => `The form isn't set up yet. Please email ${email} or call ${phone}.`,
     fallbackBefore: 'Email us at',
     fallbackOr: 'or call',
+  },
+
+  areaPage: {
+    metaTitle: (title: string) => `${title} | Lawyers in Vila Nova de Gaia, Porto | Fernandes & Saraiva`,
+    breadcrumbLabel: 'Breadcrumb',
+    home: 'Home',
+    areas: 'Services',
+    helpsTitle: 'How we can help',
+    ctaTitle: 'Talk to us about your case',
+    ctaText: "Call us or send a message. We'll explain how we can help.",
+    call: 'Call',
+    message: 'Send a message',
+    otherTitle: 'Other practice areas',
+  },
+
+
+  openStatus: {
+    open: 'Open now',
+    closes: 'closes at 19:00',
+    closed: 'Closed',
+    opensToday: 'opens today at 10:00',
+    opensTomorrow: 'opens tomorrow at 10:00',
+    opensMonday: 'opens Monday at 10:00',
   },
 
   partner: {

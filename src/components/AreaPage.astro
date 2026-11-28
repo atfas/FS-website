@@ -1,0 +1,304 @@
+---
+// One practice area's page, shared by /areas/<slug>/ (Portuguese) and /en/services/<slug>/ (English).
+// The text comes from src/data/areas.ts.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from './Navbar.astro';
+import Footer from './Footer.astro';
+import { contact, firm } from '../data/content';
+import { areas, areaPath, type Area } from '../data/areas';
+import { getLang, useTranslations, routes, sectionHref } from '../i18n';
+
+interface Props {
+  area: Area;
+}
+
+const { area } = Astro.props;
+const lang = getLang(Astro.url);
+const t = useTranslations(lang);
+const text = area[lang];
+const page = { pt: areaPath('pt', area), en: areaPath('en', area) };
+const otherAreas = areas.filter((other) => other.id !== area.id);
+// Opens the contact form with this area already chosen as the subject
+const messageHref = `${routes.home[lang]}?area=${area.id}#mensagem`;
+
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t.areaPage.home, item: absolute(routes.home[lang]) },
+        { '@type': 'ListItem', position: 2, name: t.areaPage.areas, item: absolute(sectionHref(lang, 'services')) },
+        { '@type': 'ListItem', position: 3, name: text.title, item: absolute(page[lang]) },
+      ],
+    },
+    {
+      '@type': 'Service',
+      name: text.title,
+      serviceType: text.title,
+      description: text.summary,
+      url: absolute(page[lang]),
+      provider: { '@type': 'LegalService', '@id': absolute('/#firm'), name: firm.name },
+      areaServed: [
+        { '@type': 'City', name: 'Vila Nova de Gaia' },
+        { '@type': 'City', name: 'Porto' },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout title={t.areaPage.metaTitle(text.title)} description={text.summary} route={page} schema={schema}>
+  <Navbar route={page} />
+  <main id="main">
+    <section class="area-hero section-alt">
+      <div class="container area-narrow">
+        <nav class="breadcrumb" aria-label={t.areaPage.breadcrumbLabel}>
+          <a href={routes.home[lang]}>{t.areaPage.home}</a>
+          <span aria-hidden="true">›</span>
+          <a href={sectionHref(lang, 'services')}>{t.areaPage.areas}</a>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page">{text.title}</span>
+        </nav>
+
+        <span class="icon-circle area-icon" data-reveal><i class={`fas ${area.icon}`} aria-hidden="true"></i></span>
+        <h1 class="area-title" data-reveal>{text.title}</h1>
+        <p class="area-summary" data-reveal style="--reveal-delay: 100ms">{text.summary}</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container area-narrow">
+        <p class="area-intro" data-reveal>{text.intro}</p>
+
+        <h2 class="area-heading" data-reveal>{t.areaPage.helpsTitle}</h2>
+        <ul class="helps">
+          {text.helpsWith.map((item, i) => (
+            <li class="help card" data-reveal style={`--reveal-delay: ${(i % 2) * 100}ms`}>
+              <i class="fas fa-check" aria-hidden="true"></i>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div class="area-cta card" data-reveal>
+          <h2 class="area-heading">{t.areaPage.ctaTitle}</h2>
+          <p>{t.areaPage.ctaText}</p>
+          <div class="area-cta-actions">
+            <a href={contact.phoneHref} class="button" aria-label={t.nav.callAria(contact.phone)}>
+              {t.areaPage.call} {contact.phone}
+            </a>
+            <a href={messageHref} class="link-arrow">{t.areaPage.message}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <h2 class="area-heading other-heading" data-reveal>{t.areaPage.otherTitle}</h2>
+        <ul class="others">
+          {otherAreas.map((other) => (
+            <li>
+              <a href={areaPath(lang, other)} class="other card">
+                <i class={`fas ${other.icon}`} aria-hidden="true"></i>
+                <span>{other[lang].title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .area-narrow {
+    max-width: 820px;
+  }
+
+  .area-hero {
+    padding: 2rem 0 4rem;
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+    font-size: 1rem;
+    color: var(--text-secondary);
+  }
+
+  .breadcrumb a {
+    color: var(--link);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .area-icon {
+    margin-bottom: 1.5rem;
+    background: #fff;
+  }
+
+  .area-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 6vw, 3.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  .area-summary {
+    margin-top: 1.25rem;
+    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .area-intro {
+    font-size: 1.25rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  .area-heading {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3.5vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .area-intro + .area-heading {
+    margin-top: 3.5rem;
+  }
+
+  .helps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+    list-style: none;
+  }
+
+  .help {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1.25rem 1.5rem;
+    font-weight: 500;
+    line-height: 1.45;
+    box-shadow: none;
+  }
+
+  .help i {
+    margin-top: 0.3rem;
+    color: var(--accent);
+  }
+
+  .area-cta {
+    margin-top: 3.5rem;
+    padding: 2.5rem;
+    background: var(--bg-alt);
+    box-shadow: none;
+    text-align: center;
+  }
+
+  .area-cta p {
+    margin-top: 0.5rem;
+    color: var(--text-secondary);
+  }
+
+  .area-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 2rem;
+    margin-top: 1.5rem;
+  }
+
+  .other-heading {
+    text-align: center;
+  }
+
+  .others {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+    list-style: none;
+  }
+
+  .others > li {
+    display: flex;
+  }
+
+  .other {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.1rem 1.25rem;
+    color: var(--text);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    box-shadow: none;
+  }
+
+  .other span {
+    min-width: 0;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  .other i {
+    color: var(--accent);
+    width: 1.25rem;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .other:hover {
+    border-color: var(--accent);
+  }
+
+  @media (max-width: 1000px) {
+    .others {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .area-hero {
+      padding: 1.5rem 0 3rem;
+    }
+
+    .breadcrumb {
+      margin-bottom: 2rem;
+    }
+
+    .helps,
+    .others {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .area-intro {
+      font-size: 1.125rem;
+    }
+
+    .area-cta {
+      padding: 2rem 1.5rem;
+    }
+  }
+</style>
